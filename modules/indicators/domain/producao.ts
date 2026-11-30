@@ -29,29 +29,57 @@ export function conferirResultado(quantidadeOrdem: number, resultado: Resultado)
   return { total: total / 100, diferenca: (esperado - total) / 100, confere: esperado === total };
 }
 
-/** Mesmos valores de StatusExecucao no contrato do banco. */
-export type StatusExecucao = 'EM_EXECUCAO' | 'PAUSADA' | 'FINALIZADA';
-export type ExecucaoDaEtapa = Resultado & { status: StatusExecucao };
+/** Mesmos valores de TipoFinalizacao no contrato do banco. Nulo: execução ainda aberta. */
+export type TipoFinalizacao = 'TROCA_OPERACAO' | 'BAIXA' | 'ENCERRAMENTO_PARCIAL';
+/** Execução como está no banco: as quantidades só existem na finalização por BAIXA ou por ENCERRAMENTO_PARCIAL. */
+export type ExecucaoDaEtapa = {
+  tipoFinalizacao: TipoFinalizacao | null;
+  quantidadeBoa: number | null;
+  quantidadeRetrabalho: number | null;
+  quantidadeRefugo: number | null;
+};
 export type SituacaoBaixa = 'SEM_BAIXA' | 'BAIXADA' | 'INCONSISTENTE';
 
-/** Baixa de UMA etapa de UMA ordem. Regra adotada nos cálculos: a baixa é a
- * execução FINALIZADA que informa quantidades. Execução finalizada por troca de
- * operação fica com as três quantidades em zero e não conta como baixa.
- * A baixa vale quando é única e soma a quantidade da ordem; qualquer outra
- * combinação com quantidade informada é inconsistência, não baixa.
+/** Quantidades de UMA execução que registra produção (baixa ou encerramento parcial); null quando falta alguma ou há negativa. */
+export function quantidadesDaExecucao(execucao: ExecucaoDaEtapa): Resultado | null {
+  const { quantidadeBoa, quantidadeRetrabalho, quantidadeRefugo } = execucao;
+  if (quantidadeBoa === null || quantidadeRetrabalho === null || quantidadeRefugo === null) return null;
+  if (quantidadeBoa < 0 || quantidadeRetrabalho < 0 || quantidadeRefugo < 0) return null;
+  return { quantidadeBoa, quantidadeRetrabalho, quantidadeRefugo };
+}
+
+/** Se a execução registra produção: baixa ou encerramento parcial (fim de turno). */
+export const registraProducao = (execucao: ExecucaoDaEtapa) => execucao.tipoFinalizacao === 'BAIXA' || execucao.tipoFinalizacao === 'ENCERRAMENTO_PARCIAL';
+
+/** Resultado de UMA etapa de UMA ordem. A etapa é concluída pela execução com tipoFinalizacao BAIXA;
+ * antes dela, os encerramentos parciais (ENCERRAMENTO_PARCIAL) registram o que foi feito em cada turno.
+ * O resultado da etapa é a soma dos encerramentos parciais com a baixa.
+ * Execução aberta ou finalizada por TROCA_OPERACAO não tem quantidades.
+ * O banco garante baixa única por ordem e etapa e exige as três quantidades na baixa e no encerramento
+ * parcial. Ele não confere a soma com a quantidade da ordem nem o sinal: soma diferente, quantidade
+ * negativa ou encerramentos parciais que já completam a ordem sem baixa são inconsistência, e a etapa
+ * não conta como baixada. `apontado` é a soma dos encerramentos parciais (null quando não houve nenhum).
  */
-export function identificarBaixa(quantidadeOrdem: number, execucoes: readonly ExecucaoDaEtapa[]): { situacao: SituacaoBaixa; resultado: Resultado | null } {
+export function identificarBaixa(quantidadeOrdem: number, execucoes: readonly ExecucaoDaEtapa[]): { situacao: SituacaoBaixa; resultado: Resultado | null; apontado: Resultado | null } {
   if (centesimos(quantidadeOrdem, 'Quantidade da ordem') === 0) throw new Error('Quantidade da ordem deve ser positiva.');
-  const comQuantidade = execucoes.filter(e => somarResultados([e]).total > 0);
-  if (comQuantidade.length === 0) return { situacao: 'SEM_BAIXA', resultado: null };
-  const [unica] = comQuantidade;
-  if (comQuantidade.length > 1 || unica.status !== 'FINALIZADA' || !conferirResultado(quantidadeOrdem, unica).confere) {
-    return { situacao: 'INCONSISTENTE', resultado: null };
+  const parciais = execucoes.filter((e) => e.tipoFinalizacao === 'ENCERRAMENTO_PARCIAL').map(quantidadesDaExecucao);
+  if (parciais.some((q) => q === null)) return { situacao: 'INCONSISTENTE', resultado: null, apontado: null };
+  const somaParciais = parciais.length > 0 ? somarResultados(parciais as Resultado[]) : null;
+  const apontado = somaParciais && { quantidadeBoa: somaParciais.quantidadeBoa, quantidadeRetrabalho: somaParciais.quantidadeRetrabalho, quantidadeRefugo: somaParciais.quantidadeRefugo };
+  const baixas = execucoes.filter((e) => e.tipoFinalizacao === 'BAIXA');
+  if (baixas.length === 0) {
+    // Encerramentos parciais nunca completam a ordem: quem completa é a baixa.
+    if (somaParciais && centesimos(somaParciais.total, 'Total') >= centesimos(quantidadeOrdem, 'Quantidade da ordem')) {
+      return { situacao: 'INCONSISTENTE', resultado: null, apontado };
+    }
+    return { situacao: 'SEM_BAIXA', resultado: null, apontado };
   }
-  return {
-    situacao: 'BAIXADA',
-    resultado: { quantidadeBoa: unica.quantidadeBoa, quantidadeRetrabalho: unica.quantidadeRetrabalho, quantidadeRefugo: unica.quantidadeRefugo },
-  };
+  const baixa = baixas.length === 1 ? quantidadesDaExecucao(baixas[0]) : null;
+  if (!baixa) return { situacao: 'INCONSISTENTE', resultado: null, apontado };
+  const soma = somarResultados(apontado ? [apontado, baixa] : [baixa]);
+  const resultado = { quantidadeBoa: soma.quantidadeBoa, quantidadeRetrabalho: soma.quantidadeRetrabalho, quantidadeRefugo: soma.quantidadeRefugo };
+  if (!conferirResultado(quantidadeOrdem, resultado).confere) return { situacao: 'INCONSISTENTE', resultado: null, apontado };
+  return { situacao: 'BAIXADA', resultado, apontado };
 }
 
 /** Posição de UMA ordem no seu roteiro. A sequência das etapas é só nominal:

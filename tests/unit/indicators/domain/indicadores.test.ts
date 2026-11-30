@@ -1,9 +1,9 @@
 // Dados fictícios. Testes das fórmulas, sem banco, API ou tela.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { derivarIntervalos, calcularTempos, calcularTempoMedioPorUnidade } from '../../../../modules/indicators/domain/tempos.ts';
+import { derivarIntervalos, calcularTempos, calcularTempoMedioPorUnidade, compararComTempoPadrao } from '../../../../modules/indicators/domain/tempos.ts';
 import type { EventoTempo } from '../../../../modules/indicators/domain/tempos.ts';
-import { calcularCargaPendente } from '../../../../modules/indicators/domain/carga.ts';
+import { calcularCargaPendente, distribuirCargaPorPosto } from '../../../../modules/indicators/domain/carga.ts';
 import { somarResultados, conferirResultado, identificarBaixa, calcularPosicao, calcularProducaoFinal } from '../../../../modules/indicators/domain/producao.ts';
 
 const instante = (hora: string) => Date.parse(`2026-10-06T${hora}:00-03:00`);
@@ -57,9 +57,18 @@ test('sequência de eventos fora das transições do modelo é rejeitada', () =>
   assert.throws(() => derivarIntervalos([evento('PAUSA', '08:00', AJUSTE)]), /começa por INICIO/);
   assert.throws(() => derivarIntervalos([evento('INICIO', '08:00'), evento('INICIO', '08:10')]), /INICIO depois de INICIO/);
   assert.throws(() => derivarIntervalos([evento('INICIO', '08:00'), evento('RETOMADA', '08:10')]), /RETOMADA depois de INICIO/);
-  assert.throws(() => derivarIntervalos([evento('INICIO', '08:00'), evento('PAUSA', '08:10', AJUSTE), evento('FINALIZACAO', '08:20')]), /FINALIZACAO depois de PAUSA/);
+  assert.throws(() => derivarIntervalos([evento('INICIO', '08:00'), evento('PAUSA', '08:10', AJUSTE), evento('RETOMADA', '08:20'), evento('RETOMADA', '08:30')]), /RETOMADA depois de RETOMADA/);
   assert.throws(() => derivarIntervalos([...execucao, evento('PAUSA', '09:40', AJUSTE)]), /PAUSA depois de FINALIZACAO/);
   assert.throws(() => derivarIntervalos([{ tipo: 'INICIO', instanteMs: NaN, motivoPausaId: null }]), /Instante inválido/);
+});
+test('execução pausada encerrada pela baixa de outro operador: o trecho final conta como pausa', () => {
+  const { intervalos, aberta } = derivarIntervalos([evento('INICIO', '08:00'), evento('PAUSA', '08:10', AJUSTE), evento('FINALIZACAO', '08:40')]);
+  assert.equal(aberta, false);
+  const tempos = calcularTempos(intervalos, janela('08:00', '09:00'));
+  assert.equal(tempos.produtivoSegundos, 600);
+  assert.equal(tempos.pausaSegundos, 1800);
+  assert.equal(intervalos.at(-1)?.tipo, 'PAUSA');
+  assert.equal(intervalos.at(-1)?.motivoPausaId, AJUSTE);
 });
 test('pausa e retomada no mesmo instante não geram intervalo de duração zero', () => {
   const { intervalos } = derivarIntervalos([evento('INICIO', '08:00'), evento('PAUSA', '08:30', AJUSTE), evento('RETOMADA', '08:30'), evento('FINALIZACAO', '09:00')]);
@@ -88,9 +97,23 @@ test('execuções simultâneas no mesmo posto somam tempo de execução', () => 
   assert.equal(calcularTempos([...a, ...b], janela('08:00', '10:00')).produtivoSegundos, 7200);
 });
 test('período sem registros dá zero, e período inválido é rejeitado', () => {
-  assert.deepEqual(calcularTempos([], janela('08:00', '10:00')), { produtivoSegundos: 0, pausaSegundos: 0, pausasPorMotivo: [] });
+  assert.deepEqual(calcularTempos([], janela('08:00', '10:00')), { produtivoSegundos: 0, pausaSegundos: 0, totalSegundos: 0, pausasPorMotivo: [] });
   assert.equal(calcularTempos(derivarIntervalos(execucao).intervalos, janela('11:00', '12:00')).produtivoSegundos, 0);
   assert.throws(() => calcularTempos([], janela('10:00', '08:00')), /Janela inválida/);
+});
+test('TEMPO-03: tempo total é produtivo + pausa, no mesmo recorte do período', () => {
+  const { intervalos } = derivarIntervalos(execucao);
+  assert.equal(calcularTempos(intervalos, janela('08:00', '09:30')).totalSegundos, 5400);
+  // 08:30–09:00: 10 min produtivos + 10 de pausa + 10 produtivos.
+  assert.equal(calcularTempos(intervalos, janela('08:30', '09:00')).totalSegundos, 1800);
+});
+test('TEMPO-04: comparação com o tempo padrão — diferença e percentual', () => {
+  assert.deepEqual(compararComTempoPadrao(120, 100), { diferencaSegundos: 20, percentualDoPadrao: 120 });
+  assert.deepEqual(compararComTempoPadrao(90, 120), { diferencaSegundos: -30, percentualDoPadrao: 75 });
+  assert.equal(compararComTempoPadrao(null, 100), null);
+  assert.equal(compararComTempoPadrao(120, null), null);
+  assert.throws(() => compararComTempoPadrao(120, 0), /positivo/);
+  assert.throws(() => compararComTempoPadrao(-1, 100));
 });
 test('tempo médio é ponderado pela quantidade e aceita decimais', () => {
   assert.equal(calcularTempoMedioPorUnidade([{ produtivoSegundos: 600, quantidadeBoa: 10 }, { produtivoSegundos: 600, quantidadeBoa: 30 }]), 30);
@@ -114,20 +137,27 @@ test('PROD-02: o mesmo lote em duas etapas não é somado na produção final', 
   assert.throws(() => calcularProducaoFinal([{ ordem: 1, quantidadeBoa: 10 }, { ordem: 1, quantidadeBoa: 20 }]), /repetida/);
 });
 
-test('baixa é a execução finalizada que informa as quantidades', () => {
-  const semQuantidade = { quantidadeBoa: 0, quantidadeRetrabalho: 0, quantidadeRefugo: 0 };
+test('baixa é a execução com tipo de finalização BAIXA', () => {
+  const semQuantidade = { quantidadeBoa: null, quantidadeRetrabalho: null, quantidadeRefugo: null };
+  const aberta = { tipoFinalizacao: null, ...semQuantidade };
+  const troca = { tipoFinalizacao: 'TROCA_OPERACAO' as const, ...semQuantidade };
   const completa = { quantidadeBoa: 38, quantidadeRetrabalho: 1, quantidadeRefugo: 1 };
-  assert.deepEqual(identificarBaixa(40, []), { situacao: 'SEM_BAIXA', resultado: null });
-  assert.equal(identificarBaixa(40, [{ status: 'EM_EXECUCAO', ...semQuantidade }]).situacao, 'SEM_BAIXA');
-  // troca de operação: finalizada sem quantidade não é baixa
-  assert.equal(identificarBaixa(40, [{ status: 'FINALIZADA', ...semQuantidade }]).situacao, 'SEM_BAIXA');
-  assert.deepEqual(identificarBaixa(40, [{ status: 'FINALIZADA', ...semQuantidade }, { status: 'FINALIZADA', ...completa }]), { situacao: 'BAIXADA', resultado: completa });
+  assert.deepEqual(identificarBaixa(40, []), { situacao: 'SEM_BAIXA', resultado: null, apontado: null });
+  assert.equal(identificarBaixa(40, [aberta]).situacao, 'SEM_BAIXA');
+  assert.equal(identificarBaixa(40, [troca, troca]).situacao, 'SEM_BAIXA');
+  assert.deepEqual(identificarBaixa(40, [troca, { tipoFinalizacao: 'BAIXA', ...completa }]), { situacao: 'BAIXADA', resultado: completa, apontado: null });
+  // lote inteiro refugado continua sendo baixa
+  assert.equal(identificarBaixa(40, [{ tipoFinalizacao: 'BAIXA', quantidadeBoa: 0, quantidadeRetrabalho: 0, quantidadeRefugo: 40 }]).situacao, 'BAIXADA');
 });
-test('baixa em duplicidade, incompleta ou em execução aberta é inconsistência', () => {
-  const completa = { quantidadeBoa: 40, quantidadeRetrabalho: 0, quantidadeRefugo: 0 };
-  assert.equal(identificarBaixa(40, [{ status: 'FINALIZADA', ...completa }, { status: 'FINALIZADA', ...completa }]).situacao, 'INCONSISTENTE');
-  assert.equal(identificarBaixa(40, [{ status: 'FINALIZADA', quantidadeBoa: 30, quantidadeRetrabalho: 0, quantidadeRefugo: 0 }]).situacao, 'INCONSISTENTE');
-  assert.equal(identificarBaixa(40, [{ status: 'PAUSADA', ...completa }]).situacao, 'INCONSISTENTE');
+test('baixa com soma diferente da ordem, em duplicidade ou sem quantidade é inconsistência', () => {
+  const completa = { tipoFinalizacao: 'BAIXA' as const, quantidadeBoa: 40, quantidadeRetrabalho: 0, quantidadeRefugo: 0 };
+  assert.equal(identificarBaixa(40, [{ ...completa, quantidadeBoa: 30 }]).situacao, 'INCONSISTENTE');
+  assert.equal(identificarBaixa(40, [{ ...completa, quantidadeBoa: 41 }]).situacao, 'INCONSISTENTE');
+  // o banco aceita quantidade negativa; a soma fecha em 40, mas não vale como baixa
+  assert.equal(identificarBaixa(40, [{ ...completa, quantidadeBoa: 41, quantidadeRefugo: -1 }]).situacao, 'INCONSISTENTE');
+  // o banco impede estes dois casos; a função não os aceita se chegarem
+  assert.equal(identificarBaixa(40, [completa, completa]).situacao, 'INCONSISTENTE');
+  assert.equal(identificarBaixa(40, [{ ...completa, quantidadeRefugo: null }]).situacao, 'INCONSISTENTE');
   assert.throws(() => identificarBaixa(0, []), /positiva/);
 });
 test('posição da ordem: etapa atual é a primeira sem baixa', () => {
@@ -149,6 +179,28 @@ test('carga pendente em segundos: quantidade sem baixa × tempo padrão por unid
 test('tempo padrão ausente torna a carga indisponível, não zero', () => {
   assert.deepEqual(calcularCargaPendente([{ quantidade: 24, tempoPadraoSegundos: 100 }, { quantidade: 12, tempoPadraoSegundos: null }]), { cargaSegundos: null, referenciasPendentes: 1 });
   assert.deepEqual(calcularCargaPendente([{ quantidade: 0, tempoPadraoSegundos: null }]), { cargaSegundos: 0, referenciasPendentes: 0 });
+});
+test('POSTO-01: carga da etapa repartida em partes iguais entre os seus postos', () => {
+  // Corte 6.000 s (um posto), montagem 18.000 s (dois postos), acabamento 12.000 s (um posto).
+  const r = distribuirCargaPorPosto([
+    { cargaSegundos: 6000, postoIds: ['corte-1'] },
+    { cargaSegundos: 18000, postoIds: ['montagem-1', 'montagem-2'] },
+    { cargaSegundos: 12000, postoIds: ['acabamento-1'] },
+  ], ['corte-1', 'montagem-1', 'montagem-2', 'acabamento-1']);
+  assert.deepEqual(r.map((p) => p.cargaSegundos), [6000, 9000, 9000, 12000]);
+  assert.deepEqual(r.map((p) => Math.round((p.percentualDaCarga ?? NaN) * 100) / 100), [16.67, 25, 25, 33.33]);
+  assert.equal(r.reduce((soma, p) => soma + (p.cargaSegundos ?? NaN), 0), 36000);
+});
+test('POSTO-02: etapa sem posto não é atribuída, e posto sem etapa pendente fica com zero', () => {
+  const r = distribuirCargaPorPosto([{ cargaSegundos: 500, postoIds: [] }, { cargaSegundos: 300, postoIds: ['a', 'a'] }], ['a', 'b']);
+  assert.deepEqual(r, [{ postoId: 'a', cargaSegundos: 300, percentualDaCarga: 100 }, { postoId: 'b', cargaSegundos: 0, percentualDaCarga: 0 }]);
+});
+test('POSTO-03: carga indisponível de uma etapa não vira zero no posto nem nos percentuais', () => {
+  const r = distribuirCargaPorPosto([{ cargaSegundos: null, postoIds: ['a'] }, { cargaSegundos: 300, postoIds: ['a', 'b'] }], ['a', 'b']);
+  assert.deepEqual(r, [{ postoId: 'a', cargaSegundos: null, percentualDaCarga: null }, { postoId: 'b', cargaSegundos: 150, percentualDaCarga: null }]);
+  assert.deepEqual(distribuirCargaPorPosto([], ['a']), [{ postoId: 'a', cargaSegundos: 0, percentualDaCarga: null }]);
+  assert.throws(() => distribuirCargaPorPosto([{ cargaSegundos: 10, postoIds: ['x'] }], ['a']), /fora da lista/);
+  assert.throws(() => distribuirCargaPorPosto([{ cargaSegundos: -1, postoIds: ['a'] }], ['a']));
 });
 test('rejeita negativos, mais de duas casas e valores não finitos', () => {
   const r = (q: number) => ({ quantidadeBoa: q, quantidadeRetrabalho: 0, quantidadeRefugo: 0 });

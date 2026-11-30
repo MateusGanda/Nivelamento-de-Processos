@@ -4,6 +4,14 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "ChaveIlha": {
+      "model": "ChaveIlha",
+      "namespace": "public"
+    },
+    "Dispositivo": {
+      "model": "Dispositivo",
+      "namespace": "public"
+    },
     "EtapaPosto": {
       "model": "EtapaPosto",
       "namespace": "public"
@@ -63,12 +71,25 @@
     "Setor": {
       "model": "Setor",
       "namespace": "public"
+    },
+    "Usuario": {
+      "model": "Usuario",
+      "namespace": "public"
     }
   },
   "domain": {
     "namespaces": {
       "public": {
         "enum": {
+          "PapelUsuario": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "ADMIN",
+                "value": "ADMIN"
+              }
+            ]
+          },
           "StatusExecucao": {
             "codecId": "pg/text@1",
             "members": [
@@ -106,9 +127,212 @@
                 "value": "FINALIZACAO"
               }
             ]
+          },
+          "TipoFinalizacao": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "TROCA_OPERACAO",
+                "value": "TROCA_OPERACAO"
+              },
+              {
+                "name": "BAIXA",
+                "value": "BAIXA"
+              },
+              {
+                "name": "ENCERRAMENTO_PARCIAL",
+                "value": "ENCERRAMENTO_PARCIAL"
+              }
+            ]
           }
         },
         "models": {
+          "ChaveIlha": {
+            "fields": {
+              "chaveHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "criadaEm": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "criadaPorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "criadaPor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "criadaPorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Usuario",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "chaveHash": {
+                  "column": "chaveHash"
+                },
+                "criadaEm": {
+                  "column": "criadaEm"
+                },
+                "criadaPorId": {
+                  "column": "criadaPorId"
+                },
+                "id": {
+                  "column": "id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ChaveIlha"
+            }
+          },
+          "Dispositivo": {
+            "fields": {
+              "ativo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "codigoHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "local": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "nome": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "setorId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "ultimaConexaoEm": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "setor": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "setorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Setor",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "ativo": {
+                  "column": "ativo"
+                },
+                "codigoHash": {
+                  "column": "codigoHash"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "local": {
+                  "column": "local"
+                },
+                "nome": {
+                  "column": "nome"
+                },
+                "setorId": {
+                  "column": "setorId"
+                },
+                "ultimaConexaoEm": {
+                  "column": "ultimaConexaoEm"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Dispositivo"
+            }
+          },
           "EtapaPosto": {
             "fields": {
               "etapaRoteiroId": {
@@ -434,7 +658,7 @@
           },
           "Execucao": {
             "fields": {
-              "createdAt": {
+              "criadoEm": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-string@1",
@@ -477,7 +701,7 @@
                 }
               },
               "quantidadeBoa": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/numeric@1",
                   "kind": "scalar",
@@ -488,7 +712,7 @@
                 }
               },
               "quantidadeRefugo": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/numeric@1",
                   "kind": "scalar",
@@ -499,7 +723,7 @@
                 }
               },
               "quantidadeRetrabalho": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/numeric@1",
                   "kind": "scalar",
@@ -522,11 +746,17 @@
                   "plane": "domain"
                 }
               },
-              "updatedAt": {
-                "nullable": false,
+              "tipoFinalizacao": {
+                "nullable": true,
                 "type": {
-                  "codecId": "pg/timestamptz-string@1",
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "TipoFinalizacao",
+                  "namespaceId": "public",
+                  "plane": "domain"
                 }
               }
             },
@@ -613,8 +843,8 @@
             },
             "storage": {
               "fields": {
-                "createdAt": {
-                  "column": "createdAt"
+                "criadoEm": {
+                  "column": "criadoEm"
                 },
                 "etapaRoteiroId": {
                   "column": "etapaRoteiroId"
@@ -643,8 +873,8 @@
                 "status": {
                   "column": "status"
                 },
-                "updatedAt": {
-                  "column": "updatedAt"
+                "tipoFinalizacao": {
+                  "column": "tipoFinalizacao"
                 }
               },
               "namespaceId": "public",
@@ -740,6 +970,13 @@
           },
           "Operacao": {
             "fields": {
+              "ativo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -795,6 +1032,9 @@
             },
             "storage": {
               "fields": {
+                "ativo": {
+                  "column": "ativo"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -831,6 +1071,13 @@
                   "kind": "scalar"
                 }
               },
+              "funcao": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -849,6 +1096,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "setorPrincipalId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
@@ -875,6 +1129,22 @@
                   "model": "Execucao",
                   "namespace": "public"
                 }
+              },
+              "setorPrincipal": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "setorPrincipalId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Setor",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -885,6 +1155,9 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "funcao": {
+                  "column": "funcao"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -893,6 +1166,9 @@
                 },
                 "nome": {
                   "column": "nome"
+                },
+                "setorPrincipalId": {
+                  "column": "setorPrincipalId"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -1090,14 +1366,14 @@
               "dataFim": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/date-temporal@1",
+                  "codecId": "pg/date-string@1",
                   "kind": "scalar"
                 }
               },
               "dataInicio": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/date-temporal@1",
+                  "codecId": "pg/date-string@1",
                   "kind": "scalar"
                 }
               },
@@ -1298,6 +1574,13 @@
           },
           "Produto": {
             "fields": {
+              "ativo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "codigo": {
                 "nullable": false,
                 "type": {
@@ -1383,6 +1666,9 @@
             },
             "storage": {
               "fields": {
+                "ativo": {
+                  "column": "ativo"
+                },
                 "codigo": {
                   "column": "codigo"
                 },
@@ -1734,6 +2020,20 @@
           },
           "Setor": {
             "fields": {
+              "ativo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "codigo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -1771,6 +2071,36 @@
               }
             },
             "relations": {
+              "dispositivos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "setorId"
+                  ]
+                },
+                "to": {
+                  "model": "Dispositivo",
+                  "namespace": "public"
+                }
+              },
+              "operadores": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "setorPrincipalId"
+                  ]
+                },
+                "to": {
+                  "model": "Operador",
+                  "namespace": "public"
+                }
+              },
               "postos": {
                 "cardinality": "1:N",
                 "on": {
@@ -1789,6 +2119,12 @@
             },
             "storage": {
               "fields": {
+                "ativo": {
+                  "column": "ativo"
+                },
+                "codigo": {
+                  "column": "codigo"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -1808,6 +2144,129 @@
               "namespaceId": "public",
               "table": "Setor"
             }
+          },
+          "Usuario": {
+            "fields": {
+              "ativo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "matricula": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "nome": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "papel": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "PapelUsuario",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "senhaHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "chavesIlha": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "criadaPorId"
+                  ]
+                },
+                "to": {
+                  "model": "ChaveIlha",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "ativo": {
+                  "column": "ativo"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "email": {
+                  "column": "email"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "matricula": {
+                  "column": "matricula"
+                },
+                "nome": {
+                  "column": "nome"
+                },
+                "papel": {
+                  "column": "papel"
+                },
+                "senhaHash": {
+                  "column": "senhaHash"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Usuario"
+            }
           }
         }
       }
@@ -1818,6 +2277,188 @@
       "public": {
         "entries": {
           "table": {
+            "ChaveIlha": {
+              "columns": {
+                "chaveHash": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "criadaEm": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "criadaPorId": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "criadaPorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ChaveIlha"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Usuario"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "criadaEm"
+                  ],
+                  "name": "ChaveIlha_criadaEm_idx_f45975f7",
+                  "prefix": "ChaveIlha_criadaEm_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "criadaPorId"
+                  ],
+                  "name": "ChaveIlha_criadaPorId_idx_27579ca1",
+                  "prefix": "ChaveIlha_criadaPorId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "chaveHash"
+                  ]
+                }
+              ]
+            },
+            "Dispositivo": {
+              "columns": {
+                "ativo": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
+                "codigoHash": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": false
+                },
+                "local": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "nome": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "setorId": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": true
+                },
+                "ultimaConexaoEm": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "setorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Dispositivo"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Setor"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "setorId"
+                  ],
+                  "name": "Dispositivo_setorId_idx_e3349e5c",
+                  "prefix": "Dispositivo_setorId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "nome"
+                  ]
+                },
+                {
+                  "columns": [
+                    "codigoHash"
+                  ]
+                }
+              ]
+            },
             "EtapaPosto": {
               "columns": {
                 "etapaRoteiroId": {
@@ -2001,6 +2642,11 @@
             "EventoTempo": {
               "checks": [
                 {
+                  "expression": "(\"tipo\" <> 'PAUSA' OR \"motivoPausaId\" IS NOT NULL)",
+                  "name": "EventoTempo_pausa_motivo_check_f24c7449",
+                  "prefix": "EventoTempo_pausa_motivo_check"
+                },
+                {
                   "expression": "\"tipo\" IN ('INICIO', 'PAUSA', 'RETOMADA', 'FINALIZACAO')",
                   "name": "EventoTempo_tipo_check_c655f9d0",
                   "prefix": "EventoTempo_tipo_check"
@@ -2119,13 +2765,28 @@
             "Execucao": {
               "checks": [
                 {
+                  "expression": "(\"tipoFinalizacao\" IN ('BAIXA', 'ENCERRAMENTO_PARCIAL') AND \"quantidadeBoa\" IS NOT NULL AND \"quantidadeRetrabalho\" IS NOT NULL AND \"quantidadeRefugo\" IS NOT NULL) OR (\"tipoFinalizacao\" = 'TROCA_OPERACAO' AND \"quantidadeBoa\" IS NULL AND \"quantidadeRetrabalho\" IS NULL AND \"quantidadeRefugo\" IS NULL) OR (\"tipoFinalizacao\" IS NULL AND \"quantidadeBoa\" IS NULL AND \"quantidadeRetrabalho\" IS NULL AND \"quantidadeRefugo\" IS NULL)",
+                  "name": "Execucao_quantidades_finalizacao_check_5235167e",
+                  "prefix": "Execucao_quantidades_finalizacao_check"
+                },
+                {
                   "expression": "\"status\" IN ('EM_EXECUCAO', 'PAUSADA', 'FINALIZADA')",
                   "name": "Execucao_status_check_03bbbb48",
                   "prefix": "Execucao_status_check"
+                },
+                {
+                  "expression": "(\"status\" = 'FINALIZADA' AND \"tipoFinalizacao\" IS NOT NULL) OR (\"status\" IN ('EM_EXECUCAO', 'PAUSADA') AND \"tipoFinalizacao\" IS NULL)",
+                  "name": "Execucao_status_finalizacao_check_491cacf7",
+                  "prefix": "Execucao_status_finalizacao_check"
+                },
+                {
+                  "expression": "\"tipoFinalizacao\" IN ('TROCA_OPERACAO', 'BAIXA', 'ENCERRAMENTO_PARCIAL')",
+                  "name": "Execucao_tipoFinalizacao_check_2b2a0d4a",
+                  "prefix": "Execucao_tipoFinalizacao_check"
                 }
               ],
               "columns": {
-                "createdAt": {
+                "criadoEm": {
                   "codecId": "pg/timestamptz-string@1",
                   "default": {
                     "expression": "now()",
@@ -2161,12 +2822,8 @@
                 },
                 "quantidadeBoa": {
                   "codecId": "pg/numeric@1",
-                  "default": {
-                    "kind": "literal",
-                    "value": "0"
-                  },
                   "nativeType": "numeric",
-                  "nullable": false,
+                  "nullable": true,
                   "typeParams": {
                     "precision": 12,
                     "scale": 2
@@ -2174,12 +2831,8 @@
                 },
                 "quantidadeRefugo": {
                   "codecId": "pg/numeric@1",
-                  "default": {
-                    "kind": "literal",
-                    "value": "0"
-                  },
                   "nativeType": "numeric",
-                  "nullable": false,
+                  "nullable": true,
                   "typeParams": {
                     "precision": 12,
                     "scale": 2
@@ -2187,12 +2840,8 @@
                 },
                 "quantidadeRetrabalho": {
                   "codecId": "pg/numeric@1",
-                  "default": {
-                    "kind": "literal",
-                    "value": "0"
-                  },
                   "nativeType": "numeric",
-                  "nullable": false,
+                  "nullable": true,
                   "typeParams": {
                     "precision": 12,
                     "scale": 2
@@ -2209,14 +2858,16 @@
                     "plane": "storage"
                   }
                 },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz-string@1",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nativeType": "timestamptz",
-                  "nullable": false
+                "tipoFinalizacao": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TipoFinalizacao",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 }
               },
               "foreignKeys": [
@@ -2288,6 +2939,16 @@
               "indexes": [
                 {
                   "columns": [
+                    "ordemProducaoId",
+                    "etapaRoteiroId"
+                  ],
+                  "name": "Execucao_baixa_unica_d8d722ee",
+                  "prefix": "Execucao_baixa_unica",
+                  "unique": true,
+                  "where": "(\"tipoFinalizacao\" = 'BAIXA')"
+                },
+                {
+                  "columns": [
                     "etapaRoteiroId"
                   ],
                   "name": "Execucao_etapaRoteiroId_idx_17d641ff",
@@ -2304,6 +2965,15 @@
                 },
                 {
                   "columns": [
+                    "operadorId"
+                  ],
+                  "name": "Execucao_operador_aberta_unica_6ac54f96",
+                  "prefix": "Execucao_operador_aberta_unica",
+                  "unique": true,
+                  "where": "(\"status\" <> 'FINALIZADA')"
+                },
+                {
+                  "columns": [
                     "ordemProducaoId"
                   ],
                   "name": "Execucao_ordemProducaoId_idx_422138c7",
@@ -2316,14 +2986,6 @@
                   ],
                   "name": "Execucao_postoId_idx_13be8f3c",
                   "prefix": "Execucao_postoId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "status"
-                  ],
-                  "name": "Execucao_status_idx_e98638ab",
-                  "prefix": "Execucao_status_idx",
                   "unique": false
                 }
               ],
@@ -2396,6 +3058,15 @@
             },
             "Operacao": {
               "columns": {
+                "ativo": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
                   "default": {
@@ -2465,6 +3136,11 @@
                   "nativeType": "timestamptz",
                   "nullable": false
                 },
+                "funcao": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/uuid@1",
                   "nativeType": "uuid",
@@ -2480,6 +3156,11 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "setorPrincipalId": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": true
+                },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-string@1",
                   "default": {
@@ -2490,8 +3171,34 @@
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "source": {
+                    "columns": [
+                      "setorPrincipalId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Operador"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Setor"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "setorPrincipalId"
+                  ],
+                  "name": "Operador_setorPrincipalId_idx_80dd2e96",
+                  "prefix": "Operador_setorPrincipalId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2671,12 +3378,12 @@
                   "nullable": false
                 },
                 "dataFim": {
-                  "codecId": "pg/date-temporal@1",
+                  "codecId": "pg/date-string@1",
                   "nativeType": "date",
                   "nullable": true
                 },
                 "dataInicio": {
-                  "codecId": "pg/date-temporal@1",
+                  "codecId": "pg/date-string@1",
                   "nativeType": "date",
                   "nullable": true
                 },
@@ -2808,6 +3515,15 @@
             },
             "Produto": {
               "columns": {
+                "ativo": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
                 "codigo": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -3063,6 +3779,15 @@
                   "name": "ProdutoRoteiro_roteiroId_idx_1cd14ed6",
                   "prefix": "ProdutoRoteiro_roteiroId_idx",
                   "unique": false
+                },
+                {
+                  "columns": [
+                    "produtoId"
+                  ],
+                  "name": "ProdutoRoteiro_vigente_unica_c7c5c582",
+                  "prefix": "ProdutoRoteiro_vigente_unica",
+                  "unique": true,
+                  "where": "(\"vigente\" = true)"
                 }
               ],
               "primaryKey": {
@@ -3142,6 +3867,20 @@
             },
             "Setor": {
               "columns": {
+                "ativo": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
+                "codigo": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
                   "default": {
@@ -3186,13 +3925,121 @@
               "uniques": [
                 {
                   "columns": [
+                    "codigo"
+                  ]
+                },
+                {
+                  "columns": [
                     "nome"
+                  ]
+                }
+              ]
+            },
+            "Usuario": {
+              "checks": [
+                {
+                  "expression": "\"papel\" IN ('ADMIN')",
+                  "name": "Usuario_papel_check_fd4d17a3",
+                  "prefix": "Usuario_papel_check"
+                }
+              ],
+              "columns": {
+                "ativo": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "email": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": false
+                },
+                "matricula": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "nome": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "papel": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "ADMIN"
+                  },
+                  "nativeType": "text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "PapelUsuario",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "senhaHash": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "email"
+                  ]
+                },
+                {
+                  "columns": [
+                    "matricula"
                   ]
                 }
               ]
             }
           },
           "valueSet": {
+            "PapelUsuario": {
+              "kind": "valueSet",
+              "values": [
+                "ADMIN"
+              ]
+            },
             "StatusExecucao": {
               "kind": "valueSet",
               "values": [
@@ -3209,6 +4056,14 @@
                 "RETOMADA",
                 "FINALIZACAO"
               ]
+            },
+            "TipoFinalizacao": {
+              "kind": "valueSet",
+              "values": [
+                "TROCA_OPERACAO",
+                "BAIXA",
+                "ENCERRAMENTO_PARCIAL"
+              ]
             }
           }
         },
@@ -3216,12 +4071,34 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "19b624abd11aec698991afc8a69ddd614dd7df0f5684e31a4a669d5ee40353ce"
+    "storageHash": "9f42c351fcf04e3cbcfc642f895a987a6ab4df2b77928e784c9f4375b3af94a4"
   },
   "execution": {
-    "executionHash": "bcf732fc48f30b5958e0ef47e462bc3c4b78c57d7fe3b7e04b71995da1754eea",
+    "executionHash": "a1ef384d8bd6528ddadbd0e183c91f2a9f990140a3e9e0aac7de1afbb92da119",
     "mutations": {
       "defaults": [
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ChaveIlha",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Dispositivo",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
         {
           "onCreate": {
             "id": "uuidv4",
@@ -3372,6 +4249,17 @@
           },
           "ref": {
             "entry": "Setor",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Usuario",
             "field": "id",
             "namespace": "public"
           }

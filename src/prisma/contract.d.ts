@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'19b624abd11aec698991afc8a69ddd614dd7df0f5684e31a4a669d5ee40353ce'>;
+  StorageHashBase<'9f42c351fcf04e3cbcfc642f895a987a6ab4df2b77928e784c9f4375b3af94a4'>;
 export type ExecutionHash =
-  ExecutionHashBase<'bcf732fc48f30b5958e0ef47e462bc3c4b78c57d7fe3b7e04b71995da1754eea'>;
+  ExecutionHashBase<'a1ef384d8bd6528ddadbd0e183c91f2a9f990140a3e9e0aac7de1afbb92da119'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -250,6 +250,23 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
 
 export type FieldOutputTypes = {
   readonly public: {
+    readonly ChaveIlha: {
+      readonly chaveHash: CodecTypes['pg/text@1']['output'];
+      readonly criadaEm: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly criadaPorId: CodecTypes['pg/uuid@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+    };
+    readonly Dispositivo: {
+      readonly ativo: CodecTypes['pg/bool@1']['output'];
+      readonly codigoHash: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly local: CodecTypes['pg/text@1']['output'] | null;
+      readonly nome: CodecTypes['pg/text@1']['output'];
+      readonly setorId: CodecTypes['pg/uuid@1']['output'] | null;
+      readonly ultimaConexaoEm: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
     readonly EtapaPosto: {
       readonly etapaRoteiroId: CodecTypes['pg/uuid@1']['output'];
       readonly postoId: CodecTypes['pg/uuid@1']['output'];
@@ -271,17 +288,17 @@ export type FieldOutputTypes = {
       readonly tipo: 'INICIO' | 'PAUSA' | 'RETOMADA' | 'FINALIZACAO';
     };
     readonly Execucao: {
-      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly criadoEm: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly etapaRoteiroId: CodecTypes['pg/uuid@1']['output'];
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly operadorId: CodecTypes['pg/uuid@1']['output'];
       readonly ordemProducaoId: CodecTypes['pg/uuid@1']['output'];
       readonly postoId: CodecTypes['pg/uuid@1']['output'];
-      readonly quantidadeBoa: Numeric<12, 2>;
-      readonly quantidadeRefugo: Numeric<12, 2>;
-      readonly quantidadeRetrabalho: Numeric<12, 2>;
+      readonly quantidadeBoa: Numeric<12, 2> | null;
+      readonly quantidadeRefugo: Numeric<12, 2> | null;
+      readonly quantidadeRetrabalho: Numeric<12, 2> | null;
       readonly status: 'EM_EXECUCAO' | 'PAUSADA' | 'FINALIZADA';
-      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly tipoFinalizacao: 'TROCA_OPERACAO' | 'BAIXA' | 'ENCERRAMENTO_PARCIAL' | null;
     };
     readonly MotivoPausa: {
       readonly ativo: CodecTypes['pg/bool@1']['output'];
@@ -292,6 +309,7 @@ export type FieldOutputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
     readonly Operacao: {
+      readonly ativo: CodecTypes['pg/bool@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly descricao: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/uuid@1']['output'];
@@ -301,9 +319,11 @@ export type FieldOutputTypes = {
     readonly Operador: {
       readonly ativo: CodecTypes['pg/bool@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly funcao: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly matricula: CodecTypes['pg/text@1']['output'];
       readonly nome: CodecTypes['pg/text@1']['output'];
+      readonly setorPrincipalId: CodecTypes['pg/uuid@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
     readonly OrdemProducao: {
@@ -320,8 +340,8 @@ export type FieldOutputTypes = {
     readonly PlanoProducao: {
       readonly codigo: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
-      readonly dataFim: CodecTypes['pg/date-temporal@1']['output'] | null;
-      readonly dataInicio: CodecTypes['pg/date-temporal@1']['output'] | null;
+      readonly dataFim: CodecTypes['pg/date-string@1']['output'] | null;
+      readonly dataInicio: CodecTypes['pg/date-string@1']['output'] | null;
       readonly descricao: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -336,6 +356,7 @@ export type FieldOutputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
     readonly Produto: {
+      readonly ativo: CodecTypes['pg/bool@1']['output'];
       readonly codigo: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly id: CodecTypes['pg/uuid@1']['output'];
@@ -367,16 +388,46 @@ export type FieldOutputTypes = {
       readonly versao: CodecTypes['pg/int4@1']['output'];
     };
     readonly Setor: {
+      readonly ativo: CodecTypes['pg/bool@1']['output'];
+      readonly codigo: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly descricao: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly nome: CodecTypes['pg/text@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
+    readonly Usuario: {
+      readonly ativo: CodecTypes['pg/bool@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly email: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly matricula: CodecTypes['pg/text@1']['output'];
+      readonly nome: CodecTypes['pg/text@1']['output'];
+      readonly papel: 'ADMIN';
+      readonly senhaHash: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
   };
 };
 export type FieldInputTypes = {
   readonly public: {
+    readonly ChaveIlha: {
+      readonly chaveHash: CodecTypes['pg/text@1']['input'];
+      readonly criadaEm: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly criadaPorId: CodecTypes['pg/uuid@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+    };
+    readonly Dispositivo: {
+      readonly ativo: CodecTypes['pg/bool@1']['input'];
+      readonly codigoHash: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly local: CodecTypes['pg/text@1']['input'] | null;
+      readonly nome: CodecTypes['pg/text@1']['input'];
+      readonly setorId: CodecTypes['pg/uuid@1']['input'] | null;
+      readonly ultimaConexaoEm: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
     readonly EtapaPosto: {
       readonly etapaRoteiroId: CodecTypes['pg/uuid@1']['input'];
       readonly postoId: CodecTypes['pg/uuid@1']['input'];
@@ -398,17 +449,17 @@ export type FieldInputTypes = {
       readonly tipo: 'INICIO' | 'PAUSA' | 'RETOMADA' | 'FINALIZACAO';
     };
     readonly Execucao: {
-      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly criadoEm: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly etapaRoteiroId: CodecTypes['pg/uuid@1']['input'];
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly operadorId: CodecTypes['pg/uuid@1']['input'];
       readonly ordemProducaoId: CodecTypes['pg/uuid@1']['input'];
       readonly postoId: CodecTypes['pg/uuid@1']['input'];
-      readonly quantidadeBoa: CodecTypes['pg/numeric@1']['input'];
-      readonly quantidadeRefugo: CodecTypes['pg/numeric@1']['input'];
-      readonly quantidadeRetrabalho: CodecTypes['pg/numeric@1']['input'];
+      readonly quantidadeBoa: CodecTypes['pg/numeric@1']['input'] | null;
+      readonly quantidadeRefugo: CodecTypes['pg/numeric@1']['input'] | null;
+      readonly quantidadeRetrabalho: CodecTypes['pg/numeric@1']['input'] | null;
       readonly status: 'EM_EXECUCAO' | 'PAUSADA' | 'FINALIZADA';
-      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly tipoFinalizacao: 'TROCA_OPERACAO' | 'BAIXA' | 'ENCERRAMENTO_PARCIAL' | null;
     };
     readonly MotivoPausa: {
       readonly ativo: CodecTypes['pg/bool@1']['input'];
@@ -419,6 +470,7 @@ export type FieldInputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
     readonly Operacao: {
+      readonly ativo: CodecTypes['pg/bool@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly descricao: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/uuid@1']['input'];
@@ -428,9 +480,11 @@ export type FieldInputTypes = {
     readonly Operador: {
       readonly ativo: CodecTypes['pg/bool@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly funcao: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly matricula: CodecTypes['pg/text@1']['input'];
       readonly nome: CodecTypes['pg/text@1']['input'];
+      readonly setorPrincipalId: CodecTypes['pg/uuid@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
     readonly OrdemProducao: {
@@ -447,8 +501,8 @@ export type FieldInputTypes = {
     readonly PlanoProducao: {
       readonly codigo: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
-      readonly dataFim: CodecTypes['pg/date-temporal@1']['input'] | null;
-      readonly dataInicio: CodecTypes['pg/date-temporal@1']['input'] | null;
+      readonly dataFim: CodecTypes['pg/date-string@1']['input'] | null;
+      readonly dataInicio: CodecTypes['pg/date-string@1']['input'] | null;
       readonly descricao: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -463,6 +517,7 @@ export type FieldInputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
     readonly Produto: {
+      readonly ativo: CodecTypes['pg/bool@1']['input'];
       readonly codigo: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly id: CodecTypes['pg/uuid@1']['input'];
@@ -494,16 +549,46 @@ export type FieldInputTypes = {
       readonly versao: CodecTypes['pg/int4@1']['input'];
     };
     readonly Setor: {
+      readonly ativo: CodecTypes['pg/bool@1']['input'];
+      readonly codigo: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly descricao: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly nome: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
+    readonly Usuario: {
+      readonly ativo: CodecTypes['pg/bool@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly email: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly matricula: CodecTypes['pg/text@1']['input'];
+      readonly nome: CodecTypes['pg/text@1']['input'];
+      readonly papel: 'ADMIN';
+      readonly senhaHash: CodecTypes['pg/text@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
   };
 };
 export type StorageColumnTypes = {
   readonly public: {
+    readonly ChaveIlha: {
+      readonly chaveHash: CodecTypes['pg/text@1']['output'];
+      readonly criadaEm: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly criadaPorId: CodecTypes['pg/uuid@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+    };
+    readonly Dispositivo: {
+      readonly ativo: CodecTypes['pg/bool@1']['output'];
+      readonly codigoHash: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly local: CodecTypes['pg/text@1']['output'] | null;
+      readonly nome: CodecTypes['pg/text@1']['output'];
+      readonly setorId: CodecTypes['pg/uuid@1']['output'] | null;
+      readonly ultimaConexaoEm: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
     readonly EtapaPosto: {
       readonly etapaRoteiroId: CodecTypes['pg/uuid@1']['output'];
       readonly postoId: CodecTypes['pg/uuid@1']['output'];
@@ -525,17 +610,17 @@ export type StorageColumnTypes = {
       readonly tipo: 'INICIO' | 'PAUSA' | 'RETOMADA' | 'FINALIZACAO';
     };
     readonly Execucao: {
-      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly criadoEm: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly etapaRoteiroId: CodecTypes['pg/uuid@1']['output'];
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly operadorId: CodecTypes['pg/uuid@1']['output'];
       readonly ordemProducaoId: CodecTypes['pg/uuid@1']['output'];
       readonly postoId: CodecTypes['pg/uuid@1']['output'];
-      readonly quantidadeBoa: Numeric<12, 2>;
-      readonly quantidadeRefugo: Numeric<12, 2>;
-      readonly quantidadeRetrabalho: Numeric<12, 2>;
+      readonly quantidadeBoa: Numeric<12, 2> | null;
+      readonly quantidadeRefugo: Numeric<12, 2> | null;
+      readonly quantidadeRetrabalho: Numeric<12, 2> | null;
       readonly status: 'EM_EXECUCAO' | 'PAUSADA' | 'FINALIZADA';
-      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly tipoFinalizacao: 'TROCA_OPERACAO' | 'BAIXA' | 'ENCERRAMENTO_PARCIAL' | null;
     };
     readonly MotivoPausa: {
       readonly ativo: CodecTypes['pg/bool@1']['output'];
@@ -546,6 +631,7 @@ export type StorageColumnTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
     readonly Operacao: {
+      readonly ativo: CodecTypes['pg/bool@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly descricao: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/uuid@1']['output'];
@@ -555,9 +641,11 @@ export type StorageColumnTypes = {
     readonly Operador: {
       readonly ativo: CodecTypes['pg/bool@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly funcao: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly matricula: CodecTypes['pg/text@1']['output'];
       readonly nome: CodecTypes['pg/text@1']['output'];
+      readonly setorPrincipalId: CodecTypes['pg/uuid@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
     readonly OrdemProducao: {
@@ -574,8 +662,8 @@ export type StorageColumnTypes = {
     readonly PlanoProducao: {
       readonly codigo: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
-      readonly dataFim: CodecTypes['pg/date-temporal@1']['output'] | null;
-      readonly dataInicio: CodecTypes['pg/date-temporal@1']['output'] | null;
+      readonly dataFim: CodecTypes['pg/date-string@1']['output'] | null;
+      readonly dataInicio: CodecTypes['pg/date-string@1']['output'] | null;
       readonly descricao: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -590,6 +678,7 @@ export type StorageColumnTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
     readonly Produto: {
+      readonly ativo: CodecTypes['pg/bool@1']['output'];
       readonly codigo: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly id: CodecTypes['pg/uuid@1']['output'];
@@ -621,16 +710,46 @@ export type StorageColumnTypes = {
       readonly versao: CodecTypes['pg/int4@1']['output'];
     };
     readonly Setor: {
+      readonly ativo: CodecTypes['pg/bool@1']['output'];
+      readonly codigo: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly descricao: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly nome: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly Usuario: {
+      readonly ativo: CodecTypes['pg/bool@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly email: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly matricula: CodecTypes['pg/text@1']['output'];
+      readonly nome: CodecTypes['pg/text@1']['output'];
+      readonly papel: 'ADMIN';
+      readonly senhaHash: CodecTypes['pg/text@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
   };
 };
 export type StorageColumnInputTypes = {
   readonly public: {
+    readonly ChaveIlha: {
+      readonly chaveHash: CodecTypes['pg/text@1']['input'];
+      readonly criadaEm: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly criadaPorId: CodecTypes['pg/uuid@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+    };
+    readonly Dispositivo: {
+      readonly ativo: CodecTypes['pg/bool@1']['input'];
+      readonly codigoHash: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly local: CodecTypes['pg/text@1']['input'] | null;
+      readonly nome: CodecTypes['pg/text@1']['input'];
+      readonly setorId: CodecTypes['pg/uuid@1']['input'] | null;
+      readonly ultimaConexaoEm: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
     readonly EtapaPosto: {
       readonly etapaRoteiroId: CodecTypes['pg/uuid@1']['input'];
       readonly postoId: CodecTypes['pg/uuid@1']['input'];
@@ -652,17 +771,17 @@ export type StorageColumnInputTypes = {
       readonly tipo: 'INICIO' | 'PAUSA' | 'RETOMADA' | 'FINALIZACAO';
     };
     readonly Execucao: {
-      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly criadoEm: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly etapaRoteiroId: CodecTypes['pg/uuid@1']['input'];
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly operadorId: CodecTypes['pg/uuid@1']['input'];
       readonly ordemProducaoId: CodecTypes['pg/uuid@1']['input'];
       readonly postoId: CodecTypes['pg/uuid@1']['input'];
-      readonly quantidadeBoa: CodecTypes['pg/numeric@1']['input'];
-      readonly quantidadeRefugo: CodecTypes['pg/numeric@1']['input'];
-      readonly quantidadeRetrabalho: CodecTypes['pg/numeric@1']['input'];
+      readonly quantidadeBoa: CodecTypes['pg/numeric@1']['input'] | null;
+      readonly quantidadeRefugo: CodecTypes['pg/numeric@1']['input'] | null;
+      readonly quantidadeRetrabalho: CodecTypes['pg/numeric@1']['input'] | null;
       readonly status: 'EM_EXECUCAO' | 'PAUSADA' | 'FINALIZADA';
-      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly tipoFinalizacao: 'TROCA_OPERACAO' | 'BAIXA' | 'ENCERRAMENTO_PARCIAL' | null;
     };
     readonly MotivoPausa: {
       readonly ativo: CodecTypes['pg/bool@1']['input'];
@@ -673,6 +792,7 @@ export type StorageColumnInputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
     readonly Operacao: {
+      readonly ativo: CodecTypes['pg/bool@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly descricao: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/uuid@1']['input'];
@@ -682,9 +802,11 @@ export type StorageColumnInputTypes = {
     readonly Operador: {
       readonly ativo: CodecTypes['pg/bool@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly funcao: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly matricula: CodecTypes['pg/text@1']['input'];
       readonly nome: CodecTypes['pg/text@1']['input'];
+      readonly setorPrincipalId: CodecTypes['pg/uuid@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
     readonly OrdemProducao: {
@@ -701,8 +823,8 @@ export type StorageColumnInputTypes = {
     readonly PlanoProducao: {
       readonly codigo: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
-      readonly dataFim: CodecTypes['pg/date-temporal@1']['input'] | null;
-      readonly dataInicio: CodecTypes['pg/date-temporal@1']['input'] | null;
+      readonly dataFim: CodecTypes['pg/date-string@1']['input'] | null;
+      readonly dataInicio: CodecTypes['pg/date-string@1']['input'] | null;
       readonly descricao: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -717,6 +839,7 @@ export type StorageColumnInputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
     readonly Produto: {
+      readonly ativo: CodecTypes['pg/bool@1']['input'];
       readonly codigo: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly id: CodecTypes['pg/uuid@1']['input'];
@@ -748,16 +871,50 @@ export type StorageColumnInputTypes = {
       readonly versao: CodecTypes['pg/int4@1']['input'];
     };
     readonly Setor: {
+      readonly ativo: CodecTypes['pg/bool@1']['input'];
+      readonly codigo: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly descricao: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly nome: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
+    readonly Usuario: {
+      readonly ativo: CodecTypes['pg/bool@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly email: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly matricula: CodecTypes['pg/text@1']['input'];
+      readonly nome: CodecTypes['pg/text@1']['input'];
+      readonly papel: 'ADMIN';
+      readonly senhaHash: CodecTypes['pg/text@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
   };
 };
 
 export namespace Models {
+  export type public_ChaveIlha = {
+    chaveHash: CodecTypes['pg/text@1']['output'];
+    criadaEm: CodecTypes['pg/timestamptz-string@1']['output'];
+    criadaPorId: CodecTypes['pg/uuid@1']['output'];
+    id: CodecTypes['pg/uuid@1']['output'];
+    criadaPor: public_Usuario;
+    readonly [RelationKeys]?: 'criadaPor';
+  };
+  export type public_Dispositivo = {
+    ativo: CodecTypes['pg/bool@1']['output'];
+    codigoHash: CodecTypes['pg/text@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    id: CodecTypes['pg/uuid@1']['output'];
+    local: CodecTypes['pg/text@1']['output'] | null;
+    nome: CodecTypes['pg/text@1']['output'];
+    setorId: CodecTypes['pg/uuid@1']['output'] | null;
+    ultimaConexaoEm: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+    updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    setor: public_Setor | null;
+    readonly [RelationKeys]?: 'setor';
+  };
   export type public_EtapaPosto = {
     etapaRoteiroId: CodecTypes['pg/uuid@1']['output'];
     postoId: CodecTypes['pg/uuid@1']['output'];
@@ -791,17 +948,17 @@ export namespace Models {
     readonly [RelationKeys]?: 'execucao' | 'motivoPausa';
   };
   export type public_Execucao = {
-    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    criadoEm: CodecTypes['pg/timestamptz-string@1']['output'];
     etapaRoteiroId: CodecTypes['pg/uuid@1']['output'];
     id: CodecTypes['pg/uuid@1']['output'];
     operadorId: CodecTypes['pg/uuid@1']['output'];
     ordemProducaoId: CodecTypes['pg/uuid@1']['output'];
     postoId: CodecTypes['pg/uuid@1']['output'];
-    quantidadeBoa: Numeric<12, 2>;
-    quantidadeRefugo: Numeric<12, 2>;
-    quantidadeRetrabalho: Numeric<12, 2>;
+    quantidadeBoa: Numeric<12, 2> | null;
+    quantidadeRefugo: Numeric<12, 2> | null;
+    quantidadeRetrabalho: Numeric<12, 2> | null;
     status: 'EM_EXECUCAO' | 'PAUSADA' | 'FINALIZADA';
-    updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    tipoFinalizacao: 'TROCA_OPERACAO' | 'BAIXA' | 'ENCERRAMENTO_PARCIAL' | null;
     etapaRoteiro: public_EtapaRoteiro;
     eventosTempo: public_EventoTempo[];
     operador: public_Operador;
@@ -821,6 +978,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'eventosTempo';
   };
   export type public_Operacao = {
+    ativo: CodecTypes['pg/bool@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
     descricao: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/uuid@1']['output'];
@@ -832,12 +990,15 @@ export namespace Models {
   export type public_Operador = {
     ativo: CodecTypes['pg/bool@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    funcao: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/uuid@1']['output'];
     matricula: CodecTypes['pg/text@1']['output'];
     nome: CodecTypes['pg/text@1']['output'];
+    setorPrincipalId: CodecTypes['pg/uuid@1']['output'] | null;
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     execucoes: public_Execucao[];
-    readonly [RelationKeys]?: 'execucoes';
+    setorPrincipal: public_Setor | null;
+    readonly [RelationKeys]?: 'execucoes' | 'setorPrincipal';
   };
   export type public_OrdemProducao = {
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -858,8 +1019,8 @@ export namespace Models {
   export type public_PlanoProducao = {
     codigo: CodecTypes['pg/text@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
-    dataFim: CodecTypes['pg/date-temporal@1']['output'] | null;
-    dataInicio: CodecTypes['pg/date-temporal@1']['output'] | null;
+    dataFim: CodecTypes['pg/date-string@1']['output'] | null;
+    dataInicio: CodecTypes['pg/date-string@1']['output'] | null;
     descricao: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/uuid@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -880,6 +1041,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'etapas' | 'execucoes' | 'setor';
   };
   export type public_Produto = {
+    ativo: CodecTypes['pg/bool@1']['output'];
     codigo: CodecTypes['pg/text@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
     id: CodecTypes['pg/uuid@1']['output'];
@@ -925,18 +1087,37 @@ export namespace Models {
     readonly [RelationKeys]?: 'etapas' | 'ordensProducao' | 'produtos';
   };
   export type public_Setor = {
+    ativo: CodecTypes['pg/bool@1']['output'];
+    codigo: CodecTypes['pg/text@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
     descricao: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/uuid@1']['output'];
     nome: CodecTypes['pg/text@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    dispositivos: public_Dispositivo[];
+    operadores: public_Operador[];
     postos: public_Posto[];
-    readonly [RelationKeys]?: 'postos';
+    readonly [RelationKeys]?: 'dispositivos' | 'operadores' | 'postos';
+  };
+  export type public_Usuario = {
+    ativo: CodecTypes['pg/bool@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    email: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/uuid@1']['output'];
+    matricula: CodecTypes['pg/text@1']['output'];
+    nome: CodecTypes['pg/text@1']['output'];
+    papel: 'ADMIN';
+    senhaHash: CodecTypes['pg/text@1']['output'];
+    updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    chavesIlha: public_ChaveIlha[];
+    readonly [RelationKeys]?: 'chavesIlha';
   };
 }
 
 export declare const models: {
   public: {
+    ChaveIlha: Models.public_ChaveIlha;
+    Dispositivo: Models.public_Dispositivo;
     EtapaPosto: Models.public_EtapaPosto;
     EtapaRoteiro: Models.public_EtapaRoteiro;
     EventoTempo: Models.public_EventoTempo;
@@ -952,6 +1133,7 @@ export declare const models: {
     ProdutoRoteiro: Models.public_ProdutoRoteiro;
     Roteiro: Models.public_Roteiro;
     Setor: Models.public_Setor;
+    Usuario: Models.public_Usuario;
   };
 };
 
@@ -973,6 +1155,143 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly ChaveIlha: {
+              columns: {
+                readonly chaveHash: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly criadaEm: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly criadaPorId: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['chaveHash'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'ChaveIlha_criadaEm_idx_f45975f7';
+                  readonly prefix: 'ChaveIlha_criadaEm_idx';
+                  readonly columns: readonly ['criadaEm'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ChaveIlha_criadaPorId_idx_27579ca1';
+                  readonly prefix: 'ChaveIlha_criadaPorId_idx';
+                  readonly columns: readonly ['criadaPorId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ChaveIlha';
+                    readonly columns: readonly ['criadaPorId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Usuario';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly Dispositivo: {
+              columns: {
+                readonly ativo: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                };
+                readonly codigoHash: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly local: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly nome: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly setorId: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                };
+                readonly ultimaConexaoEm: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: true;
+                };
+                readonly updatedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['nome'] },
+                { readonly columns: readonly ['codigoHash'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'Dispositivo_setorId_idx_e3349e5c';
+                  readonly prefix: 'Dispositivo_setorId_idx';
+                  readonly columns: readonly ['setorId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Dispositivo';
+                    readonly columns: readonly ['setorId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Setor';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly EtapaPosto: {
               columns: {
                 readonly etapaRoteiroId: {
@@ -1192,7 +1511,7 @@ type ContractBase = Omit<
             };
             readonly Execucao: {
               columns: {
-                readonly createdAt: {
+                readonly criadoEm: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-string@1';
                   readonly nullable: false;
@@ -1226,31 +1545,19 @@ type ContractBase = Omit<
                 readonly quantidadeBoa: {
                   readonly nativeType: 'numeric';
                   readonly codecId: 'pg/numeric@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/numeric@1', '0'>;
-                  };
+                  readonly nullable: true;
                   readonly typeParams: { readonly precision: 12; readonly scale: 2 };
                 };
                 readonly quantidadeRefugo: {
                   readonly nativeType: 'numeric';
                   readonly codecId: 'pg/numeric@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/numeric@1', '0'>;
-                  };
+                  readonly nullable: true;
                   readonly typeParams: { readonly precision: 12; readonly scale: 2 };
                 };
                 readonly quantidadeRetrabalho: {
                   readonly nativeType: 'numeric';
                   readonly codecId: 'pg/numeric@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/numeric@1', '0'>;
-                  };
+                  readonly nullable: true;
                   readonly typeParams: { readonly precision: 12; readonly scale: 2 };
                 };
                 readonly status: {
@@ -1258,16 +1565,22 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                 };
-                readonly updatedAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz-string@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                readonly tipoFinalizacao: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
               indexes: readonly [
+                {
+                  readonly name: 'Execucao_baixa_unica_d8d722ee';
+                  readonly prefix: 'Execucao_baixa_unica';
+                  readonly columns: readonly ['ordemProducaoId', 'etapaRoteiroId'];
+                  readonly where: '("tipoFinalizacao" = \'BAIXA\')';
+                  readonly unique: true;
+                },
                 {
                   readonly name: 'Execucao_etapaRoteiroId_idx_17d641ff';
                   readonly prefix: 'Execucao_etapaRoteiroId_idx';
@@ -1281,6 +1594,13 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'Execucao_operador_aberta_unica_6ac54f96';
+                  readonly prefix: 'Execucao_operador_aberta_unica';
+                  readonly columns: readonly ['operadorId'];
+                  readonly where: '("status" <> \'FINALIZADA\')';
+                  readonly unique: true;
+                },
+                {
                   readonly name: 'Execucao_ordemProducaoId_idx_422138c7';
                   readonly prefix: 'Execucao_ordemProducaoId_idx';
                   readonly columns: readonly ['ordemProducaoId'];
@@ -1290,12 +1610,6 @@ type ContractBase = Omit<
                   readonly name: 'Execucao_postoId_idx_13be8f3c';
                   readonly prefix: 'Execucao_postoId_idx';
                   readonly columns: readonly ['postoId'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'Execucao_status_idx_e98638ab';
-                  readonly prefix: 'Execucao_status_idx';
-                  readonly columns: readonly ['status'];
                   readonly unique: false;
                 },
               ];
@@ -1396,6 +1710,15 @@ type ContractBase = Omit<
             };
             readonly Operacao: {
               columns: {
+                readonly ativo: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                };
                 readonly createdAt: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-string@1';
@@ -1446,6 +1769,11 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                 };
+                readonly funcao: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
                 readonly id: {
                   readonly nativeType: 'uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -1461,6 +1789,11 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                 };
+                readonly setorPrincipalId: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                };
                 readonly updatedAt: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-string@1';
@@ -1470,8 +1803,28 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['matricula'] }];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Operador_setorPrincipalId_idx_80dd2e96';
+                  readonly prefix: 'Operador_setorPrincipalId_idx';
+                  readonly columns: readonly ['setorPrincipalId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Operador';
+                    readonly columns: readonly ['setorPrincipalId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Setor';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly OrdemProducao: {
               columns: {
@@ -1600,12 +1953,12 @@ type ContractBase = Omit<
                 };
                 readonly dataFim: {
                   readonly nativeType: 'date';
-                  readonly codecId: 'pg/date-temporal@1';
+                  readonly codecId: 'pg/date-string@1';
                   readonly nullable: true;
                 };
                 readonly dataInicio: {
                   readonly nativeType: 'date';
-                  readonly codecId: 'pg/date-temporal@1';
+                  readonly codecId: 'pg/date-string@1';
                   readonly nullable: true;
                 };
                 readonly descricao: {
@@ -1701,6 +2054,15 @@ type ContractBase = Omit<
             };
             readonly Produto: {
               columns: {
+                readonly ativo: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                };
                 readonly codigo: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
@@ -1867,6 +2229,13 @@ type ContractBase = Omit<
                   readonly columns: readonly ['roteiroId'];
                   readonly unique: false;
                 },
+                {
+                  readonly name: 'ProdutoRoteiro_vigente_unica_c7c5c582';
+                  readonly prefix: 'ProdutoRoteiro_vigente_unica';
+                  readonly columns: readonly ['produtoId'];
+                  readonly where: '("vigente" = true)';
+                  readonly unique: true;
+                },
               ];
               foreignKeys: readonly [
                 {
@@ -1941,6 +2310,20 @@ type ContractBase = Omit<
             };
             readonly Setor: {
               columns: {
+                readonly ativo: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                };
+                readonly codigo: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
                 readonly createdAt: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-string@1';
@@ -1970,12 +2353,85 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['nome'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['codigo'] },
+                { readonly columns: readonly ['nome'] },
+              ];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly Usuario: {
+              columns: {
+                readonly ativo: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly email: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly matricula: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly nome: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly papel: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'ADMIN'>;
+                  };
+                };
+                readonly senhaHash: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly updatedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['email'] },
+                { readonly columns: readonly ['matricula'] },
+              ];
               indexes: readonly [];
               foreignKeys: readonly [];
             };
           };
           readonly valueSet: {
+            readonly PapelUsuario: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['ADMIN'];
+            };
             readonly StatusExecucao: {
               readonly kind: 'valueSet';
               readonly values: readonly ['EM_EXECUCAO', 'PAUSADA', 'FINALIZADA'];
@@ -1983,6 +2439,10 @@ type ContractBase = Omit<
             readonly TipoEventoTempo: {
               readonly kind: 'valueSet';
               readonly values: readonly ['INICIO', 'PAUSA', 'RETOMADA', 'FINALIZACAO'];
+            };
+            readonly TipoFinalizacao: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['TROCA_OPERACAO', 'BAIXA', 'ENCERRAMENTO_PARCIAL'];
             };
           };
         };
@@ -1995,6 +2455,11 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly ChaveIlha: { readonly namespace: 'public' & NamespaceId; readonly model: 'ChaveIlha' };
+    readonly Dispositivo: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Dispositivo';
+    };
     readonly EtapaPosto: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'EtapaPosto';
@@ -2034,11 +2499,137 @@ type ContractBase = Omit<
     };
     readonly Roteiro: { readonly namespace: 'public' & NamespaceId; readonly model: 'Roteiro' };
     readonly Setor: { readonly namespace: 'public' & NamespaceId; readonly model: 'Setor' };
+    readonly Usuario: { readonly namespace: 'public' & NamespaceId; readonly model: 'Usuario' };
   };
   readonly domain: {
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly ChaveIlha: {
+            readonly fields: {
+              readonly chaveHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly criadaEm: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly criadaPorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly criadaPor: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Usuario';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['criadaPorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ChaveIlha';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly chaveHash: { readonly column: 'chaveHash' };
+                readonly criadaEm: { readonly column: 'criadaEm' };
+                readonly criadaPorId: { readonly column: 'criadaPorId' };
+                readonly id: { readonly column: 'id' };
+              };
+            };
+          };
+          readonly Dispositivo: {
+            readonly fields: {
+              readonly ativo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly codigoHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly local: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly nome: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly setorId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly ultimaConexaoEm: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly setor: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Setor';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['setorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Dispositivo';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly ativo: { readonly column: 'ativo' };
+                readonly codigoHash: { readonly column: 'codigoHash' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly local: { readonly column: 'local' };
+                readonly nome: { readonly column: 'nome' };
+                readonly setorId: { readonly column: 'setorId' };
+                readonly ultimaConexaoEm: { readonly column: 'ultimaConexaoEm' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
           readonly EtapaPosto: {
             readonly fields: {
               readonly etapaRoteiroId: {
@@ -2264,7 +2855,7 @@ type ContractBase = Omit<
           };
           readonly Execucao: {
             readonly fields: {
-              readonly createdAt: {
+              readonly criadoEm: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
@@ -2292,7 +2883,7 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly quantidadeBoa: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/numeric@1';
@@ -2300,7 +2891,7 @@ type ContractBase = Omit<
                 };
               };
               readonly quantidadeRefugo: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/numeric@1';
@@ -2308,7 +2899,7 @@ type ContractBase = Omit<
                 };
               };
               readonly quantidadeRetrabalho: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/numeric@1';
@@ -2319,12 +2910,9 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly updatedAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-string@1';
-                };
+              readonly tipoFinalizacao: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
             readonly relations: {
@@ -2392,7 +2980,7 @@ type ContractBase = Omit<
               readonly table: 'Execucao';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly createdAt: { readonly column: 'createdAt' };
+                readonly criadoEm: { readonly column: 'criadoEm' };
                 readonly etapaRoteiroId: { readonly column: 'etapaRoteiroId' };
                 readonly id: { readonly column: 'id' };
                 readonly operadorId: { readonly column: 'operadorId' };
@@ -2402,7 +2990,7 @@ type ContractBase = Omit<
                 readonly quantidadeRefugo: { readonly column: 'quantidadeRefugo' };
                 readonly quantidadeRetrabalho: { readonly column: 'quantidadeRetrabalho' };
                 readonly status: { readonly column: 'status' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly tipoFinalizacao: { readonly column: 'tipoFinalizacao' };
               };
             };
           };
@@ -2467,6 +3055,10 @@ type ContractBase = Omit<
           };
           readonly Operacao: {
             readonly fields: {
+              readonly ativo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -2511,6 +3103,7 @@ type ContractBase = Omit<
               readonly table: 'Operacao';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly ativo: { readonly column: 'ativo' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly descricao: { readonly column: 'descricao' };
                 readonly id: { readonly column: 'id' };
@@ -2532,6 +3125,10 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-string@1';
                 };
               };
+              readonly funcao: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -2543,6 +3140,10 @@ type ContractBase = Omit<
               readonly nome: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly setorPrincipalId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly updatedAt: {
                 readonly nullable: false;
@@ -2564,6 +3165,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['operadorId'];
                 };
               };
+              readonly setorPrincipal: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Setor';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['setorPrincipalId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'Operador';
@@ -2571,9 +3184,11 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly ativo: { readonly column: 'ativo' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly funcao: { readonly column: 'funcao' };
                 readonly id: { readonly column: 'id' };
                 readonly matricula: { readonly column: 'matricula' };
                 readonly nome: { readonly column: 'nome' };
+                readonly setorPrincipalId: { readonly column: 'setorPrincipalId' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
@@ -2707,11 +3322,11 @@ type ContractBase = Omit<
               };
               readonly dataFim: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-temporal@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
               };
               readonly dataInicio: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-temporal@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
               };
               readonly descricao: {
                 readonly nullable: true;
@@ -2845,6 +3460,10 @@ type ContractBase = Omit<
           };
           readonly Produto: {
             readonly fields: {
+              readonly ativo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly codigo: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2911,6 +3530,7 @@ type ContractBase = Omit<
               readonly table: 'Produto';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly ativo: { readonly column: 'ativo' };
                 readonly codigo: { readonly column: 'codigo' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
@@ -3150,6 +3770,14 @@ type ContractBase = Omit<
           };
           readonly Setor: {
             readonly fields: {
+              readonly ativo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly codigo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -3178,6 +3806,28 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly dispositivos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Dispositivo';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['setorId'];
+                };
+              };
+              readonly operadores: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Operador';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['setorPrincipalId'];
+                };
+              };
               readonly postos: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -3194,6 +3844,8 @@ type ContractBase = Omit<
               readonly table: 'Setor';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly ativo: { readonly column: 'ativo' };
+                readonly codigo: { readonly column: 'codigo' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly descricao: { readonly column: 'descricao' };
                 readonly id: { readonly column: 'id' };
@@ -3202,8 +3854,86 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Usuario: {
+            readonly fields: {
+              readonly ativo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly email: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly matricula: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly nome: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly papel: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly senhaHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly chavesIlha: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ChaveIlha';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['criadaPorId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Usuario';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly ativo: { readonly column: 'ativo' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly email: { readonly column: 'email' };
+                readonly id: { readonly column: 'id' };
+                readonly matricula: { readonly column: 'matricula' };
+                readonly nome: { readonly column: 'nome' };
+                readonly papel: { readonly column: 'papel' };
+                readonly senhaHash: { readonly column: 'senhaHash' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
         };
         readonly enum: {
+          readonly PapelUsuario: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [{ readonly name: 'ADMIN'; readonly value: 'ADMIN' }];
+          };
           readonly StatusExecucao: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -3219,6 +3949,14 @@ type ContractBase = Omit<
               { readonly name: 'PAUSA'; readonly value: 'PAUSA' },
               { readonly name: 'RETOMADA'; readonly value: 'RETOMADA' },
               { readonly name: 'FINALIZACAO'; readonly value: 'FINALIZACAO' },
+            ];
+          };
+          readonly TipoFinalizacao: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'TROCA_OPERACAO'; readonly value: 'TROCA_OPERACAO' },
+              { readonly name: 'BAIXA'; readonly value: 'BAIXA' },
+              { readonly name: 'ENCERRAMENTO_PARCIAL'; readonly value: 'ENCERRAMENTO_PARCIAL' },
             ];
           };
         };
@@ -3250,6 +3988,22 @@ type ContractBase = Omit<
     readonly executionHash: ExecutionHash;
     readonly mutations: {
       readonly defaults: readonly [
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ChaveIlha';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Dispositivo';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
         {
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
@@ -3358,6 +4112,14 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'Setor';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Usuario';
             readonly field: 'id';
             readonly namespace: 'public';
           };

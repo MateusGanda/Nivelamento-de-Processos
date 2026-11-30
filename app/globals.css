@@ -1,26 +1,306 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Cores do GUNP. O tema escuro (grafite e laranja #FF7A21) é o padrão e a identidade do sistema;
+ * o claro é escolhido pelo botão de tema e guardado no cookie gunp-tema (lido pelo layout raiz).
+ * As telas usam somente estes tokens: nenhuma cor fixa nas classes, para os dois temas funcionarem.
+ */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #12171b;
+  --foreground: #f5f6f7;
+  --muted: #a7b0ba;
+  --subtle: #c1c8cf;
+  --surface: #192128;
+  --raised: #1b232a;
+  --sidebar: #11171c;
+  --inset: #0f1418;
+  --line: #3b454e;
+  --line-soft: #2b353e;
+  --line-raised: #34404b;
+  --accent: #ff7a21;
+  --accent-hover: #ff8d40;
+  --accent-ink: #ff7a21;
+  --on-accent: #171b1f;
+  --danger: #ffb4a5;
+  --danger-fill: #f49a8a;
+  --success: #a6dfbf;
+  --success-fill: #7bcba5;
+  --success-fill-hover: #93d8b6;
+  --on-success: #13201a;
+  --warning: #ffcf99;
+  --warning-fill: #ffcf99;
+  --warning-fill-hover: #ffdcb3;
+  --on-warning: #2a1d0c;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --background: #f2f3f5;
+  --foreground: #161b20;
+  --muted: #5b6570;
+  --subtle: #39424b;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --sidebar: #fbfbfc;
+  --inset: #ffffff;
+  --line: #c3cad1;
+  --line-soft: #dde1e6;
+  --line-raised: #d2d8de;
+  --accent: #ff7a21;
+  --accent-hover: #ff8d40;
+  --accent-ink: #b04a05;
+  --on-accent: #171b1f;
+  --danger: #b42318;
+  --danger-fill: #e0584a;
+  --success: #146c43;
+  --success-fill: #3aa776;
+  --success-fill-hover: #4bb684;
+  --on-success: #0f1c15;
+  --warning: #8a4700;
+  --warning-fill: #f2a54a;
+  --warning-fill-hover: #f5b467;
+  --on-warning: #2a1d0c;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-sidebar: var(--sidebar);
+  --color-inset: var(--inset);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-line-raised: var(--line-raised);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-danger-fill: var(--danger-fill);
+  --color-success: var(--success);
+  --color-success-fill: var(--success-fill);
+  --color-success-fill-hover: var(--success-fill-hover);
+  --color-on-success: var(--on-success);
+  --color-warning: var(--warning);
+  --color-warning-fill: var(--warning-fill);
+  --color-warning-fill-hover: var(--warning-fill-hover);
+  --color-on-warning: var(--on-warning);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+/* Variante para pequenos ajustes por tema, ex.: dark:hidden no ícone do botão de tema. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 body {
   background: var(--background);
   color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--foreground);
+}
+
+@media screen {
+  .tabela-com-rolagem {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-height: min(50dvh, 24rem);
+    overflow: auto;
+    overscroll-behavior-y: contain;
+    scroll-padding-block-start: 3rem;
+  }
+
+  .tabela-com-rolagem > table > thead > tr > th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: var(--surface);
+    box-shadow: 0 1px 0 var(--line-soft);
+  }
+
+  .tabela-com-acoes .coluna-action {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    width: 4.5rem;
+    min-width: 4.5rem;
+    padding: 0.5rem;
+    text-align: center;
+    background-color: var(--surface);
+    box-shadow: 1px 0 0 var(--line-soft);
+  }
+
+  .tabela-com-rolagem > .tabela-com-acoes > thead > tr > .coluna-action {
+    z-index: 3;
+  }
+
+  .tabela-com-acoes td {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .pagina-com-tabela {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 32rem;
+  }
+
+  .pagina-com-tabela > *,
+  .listagem-com-rolagem > * {
+    flex-shrink: 0;
+  }
+
+  .pagina-com-tabela > .listagem-com-rolagem {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .listagem-com-rolagem > .tabela-com-rolagem {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+}
+
+/* Impressão sempre com a paleta clara, em qualquer tema escolhido na tela. */
+@media print {
+  :root,
+  [data-theme] {
+    color-scheme: light;
+    --background: #ffffff;
+    --foreground: #111111;
+    --muted: #444b52;
+    --subtle: #2c333a;
+    --surface: #ffffff;
+    --raised: #ffffff;
+    --sidebar: #ffffff;
+    --inset: #ffffff;
+    --line: #c8ccd0;
+    --line-soft: #c8ccd0;
+    --line-raised: #c8ccd0;
+    --accent-ink: #9a4204;
+    --danger: #9b1c12;
+    --success: #0f5a37;
+    --warning: #7a3e00;
+  }
+}
+
+/* O mesmo cartão é usado na prévia responsiva e na impressão em tamanho físico. */
+.cracha-operador-cartao {
+  container-type: inline-size;
+  width: min(100%, 86mm);
+  aspect-ratio: 86 / 54;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid #b4bbc1;
+  border-radius: 2mm;
+  background: #fff;
+  color: #111;
   font-family: Arial, Helvetica, sans-serif;
+}
+.cracha-operador-conteudo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 37.21cqw;
+  grid-template-rows: 7.5cqw minmax(0, 1fr);
+  gap: 3cqw;
+  height: 100%;
+  padding: 3.5cqw;
+}
+.cracha-operador-marca { grid-column: 1 / -1; display: flex; align-items: center; gap: 2cqw; border-bottom: 1px solid #d6dade; padding-bottom: 1.5cqw; }
+.cracha-operador-marca svg { width: 5cqw; height: 5cqw; flex-shrink: 0; }
+.cracha-operador-marca strong { font-size: 4cqw; letter-spacing: .1em; }
+.cracha-operador-marca span { margin-left: auto; font-size: 2.6cqw; color: #444; }
+.cracha-operador-dados { min-width: 0; display: flex; flex-direction: column; gap: 1.5cqw; }
+.cracha-operador-dados p { margin: 0; overflow: hidden; overflow-wrap: anywhere; }
+.cracha-operador-nome { height: 14cqw; font-size: 4cqw; line-height: 1.15; font-weight: 700; }
+.cracha-operador-rotulo { display: block; font-size: 2.2cqw; line-height: 1.3; color: #444; }
+.cracha-operador-matricula { height: 9cqw; font-size: 3.5cqw; line-height: 1.2; font-weight: 700; }
+.cracha-operador-setor { height: 8cqw; font-size: 3.2cqw; line-height: 1.2; }
+.cracha-operador-qr { align-self: center; width: 37.21cqw; height: 37.21cqw; }
+.cracha-operador-impressao { display: none; }
+
+@media print {
+  /* Portal fora da árvore do painel: somente o cartão entra no papel. */
+  body.imprimindo-cracha-operador > :not(.cracha-operador-impressao),
+  body.imprimindo-cracha-operador dialog,
+  body.imprimindo-cracha-operador dialog::backdrop { display: none !important; }
+  body.imprimindo-cracha-operador .cracha-operador-impressao { display: block !important; }
+  .cracha-operador-impressao .cracha-operador-cartao { width: 86mm; height: 54mm; margin: 0; break-inside: avoid; }
+}
+
+/* Ficha da ordem: conteúdo fluido, sem altura fixa ou corte de textos/etapas. */
+.ficha-ordem-documento { width: 100%; max-width: 186mm; margin-inline: auto; padding: 7mm; background: #fff; color: #111; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.ficha-ordem-cabecalho { display: grid; grid-template-columns: minmax(0, 1fr) 40mm; gap: 6mm; align-items: start; padding-bottom: 6mm; border-bottom: 1px solid #999; }
+.ficha-ordem-marca { display: flex; align-items: center; gap: 8px; font-size: 20px; letter-spacing: .08em; }
+.ficha-ordem-subtitulo { margin-top: 5mm; font-size: 13px; color: #444; }
+.ficha-ordem-cabecalho h3 { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.2; }
+.ficha-ordem-area-qr { width: 40mm; break-inside: avoid; }
+.ficha-ordem-area-qr img { display: block; width: 40mm; height: 40mm; max-width: none; }
+.ficha-ordem-area-qr p { font-size: 10px; text-align: center; }
+.ficha-ordem-resumo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4mm 6mm; margin-block: 6mm; }
+.ficha-ordem-resumo > div { min-width: 0; break-inside: avoid; }
+.ficha-ordem-produto, .ficha-ordem-roteiro { grid-column: 1 / -1; }
+.ficha-ordem-resumo dt { font-size: 11px; color: #444; }
+.ficha-ordem-resumo dd { margin: 0; font-weight: 600; }
+.ficha-ordem-etapas { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.ficha-ordem-etapas caption { margin-bottom: 3mm; text-align: left; font-size: 16px; font-weight: 700; }
+.ficha-ordem-etapas th, .ficha-ordem-etapas td { padding: 3mm; border: 1px solid #bbb; text-align: left; vertical-align: top; }
+.ficha-ordem-etapas th:first-child { width: 25mm; }
+.ficha-ordem-etapas th { font-weight: 700; }
+.ficha-ordem-nota { margin-top: 5mm; font-size: 11px; color: #444; }
+.ficha-ordem-impressao { display: none; }
+
+@media screen and (max-width: 600px) {
+  .ficha-ordem-documento { padding: 4mm; }
+  .ficha-ordem-cabecalho, .ficha-ordem-resumo { grid-template-columns: minmax(0, 1fr); }
+  .ficha-ordem-area-qr { justify-self: center; }
+}
+
+@media print {
+  body.imprimindo-ficha-ordem > :not(.ficha-ordem-impressao),
+  body.imprimindo-ficha-ordem dialog,
+  body.imprimindo-ficha-ordem dialog::backdrop { display: none !important; }
+  body.imprimindo-ficha-ordem .ficha-ordem-impressao { display: block !important; }
+  .ficha-ordem-impressao .ficha-ordem-documento { max-width: none; margin: 0; padding: 0; }
+  .ficha-ordem-impressao .ficha-ordem-cabecalho { break-inside: avoid; }
+  .ficha-ordem-impressao thead { display: table-header-group; }
+  .ficha-ordem-impressao tr { break-inside: avoid; }
+}
+
+/* Impressão do relatório de indicadores: papel branco, texto escuro e cores dos gráficos mantidas. */
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  html, body { background: #fff !important; color: #111 !important; }
+  .relatorio-indicadores { color: #111; font-size: 11px; }
+  .relatorio-indicadores .text-muted,
+  .relatorio-indicadores .text-foreground,
+  .relatorio-indicadores [class*="text-[#"] { color: #333 !important; }
+  .relatorio-indicadores [class*="bg-[#"],
+  .relatorio-indicadores [class*="bg-white"],
+  .relatorio-indicadores [class*="bg-accent"] { background: transparent !important; }
+  .relatorio-indicadores [class*="border"] { border-color: #c8ccd0 !important; }
+  .relatorio-indicadores [style*="background-color"] { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .relatorio-indicadores .marca-padrao { background-color: #333 !important; box-shadow: none !important; }
+  .relatorio-indicadores .linha-padrao { stroke: #333; }
+  .relatorio-indicadores svg text { fill: #111; }
+  .relatorio-indicadores [role="tooltip"] { display: none !important; }
+  .relatorio-indicadores section,
+  .relatorio-indicadores li[tabindex] { break-inside: avoid; }
+  .relatorio-indicadores summary { display: none; }
+  .relatorio-indicadores table { min-width: 0 !important; font-size: 9.5px !important; }
+  .relatorio-indicadores th, .relatorio-indicadores td { padding: 4px 6px !important; }
 }
